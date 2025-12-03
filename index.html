@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Buletin Korporat Boleh Edit</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Fon Google (pilihan) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --primary: #0b5ed7;
+      --primary-soft: #e0ecff;
+      --accent: #f97316;
+      --border: #e5e7eb;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --shadow-light: 0 10px 24px rgba(15, 23, 42, 0.06);
+      --page-max: 980px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      font-family:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:radial-gradient(circle at top left,#dde7ff 0,#f5f7fb 38%,#ffffff 100%);
+      color:var(--ink);
+      padding:24px 12px 40px;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+
+    /* BAR EDITOR */
+    .toolbar{
+      max-width:var(--page-max);
+      margin:0 auto 10px;
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(15,23,42,0.04);
+      border:1px solid rgba(148,163,184,0.4);
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:8px;
+      font-size:11px;
+      color:var(--muted);
+    }
+    .toolbar-label{
+      font-weight:500;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      font-size:10px;
+    }
+    .toolbar button{
+      border:none;
+      border-radius:999px;
+      padding:5px 10px;
+      font-size:11px;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      cursor:pointer;
+      background:#ffffff;
+      box-shadow:0 4px 10px rgba(15,23,42,.08);
+    }
+    .toolbar button.primary{
+      background:var(--primary);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(37,99,235,.55);
+    }
+    .toolbar button.danger{
+      background:#fee2e2;
+      color:#b91c1c;
+      box-shadow:none;
+    }
+    .toolbar button span.icon{
+      font-size:13px;
+    }
+
+    /* PAGE */
+    .page{
+      max-width:var(--page-max);
+      margin:0 auto;
+      background:linear-gradient(155deg,#ffffff 0,#ffffff 40%,#f5f7fb 100%);
+      border-radius:24px;
+      box-shadow:var(--shadow-soft);
+      padding:24px 24px 30px;
+      position:relative;
+      overflow:hidden;
+    }
+    .page::before{
+      content:"";
+      position:absolute;
+      inset:-140px 40% auto auto;
+      background:radial-gradient(circle at top,#c7d7ff 0,transparent 60%);
+      pointer-events:none;
+      opacity:.75;
+    }
+    .page-inner{position:relative;z-index:1;}
+
+    /* HEADER */
+    .header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding-bottom:16px;
+      border-bottom:1px solid rgba(148,163,184,0.3);
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+    .brand-logo{
+      width:54px;height:54px;border-radius:18px;
+      background:conic-gradient(from 180deg,#0b5ed7,#22c55e,#f97316,#0b5ed7);
+      padding:3px;box-shadow:0 12px 30px rgba(15,23,42,.16);
+    }
+    .brand-logo-inner{
+      width:100%;height:100%;border-radius:15px;
+      background:#fff;display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:18px;color:var(--primary);letter-spacing:.06em;
+    }
+    .brand-text h1[contenteditable]{
+      outline:none;
+    }
+    .brand-text h1{
+      margin:0;font-size:22px;line-height:1.2;letter-spacing:.04em;text-transform:uppercase;
+    }
+    .brand-text p{
+      margin:3px 0 0;font-size:12px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;
+    }
+
+    .header-meta{
+      text-align:right;font-size:12px;color:var(--muted);
+    }
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:3px 9px;border-radius:999px;
+      background:rgba(15,23,42,.03);font-size:11px;margin-bottom:4px;
+    }
+    .badge-dot{
+      width:7px;height:7px;border-radius:999px;background:#22c55e;
+    }
+    .header-meta strong{
+      display:block;font-size:13px;color:var(--ink);
+    }
+
+    /* HERO */
+    .hero{
+      margin-bottom:18px;
+      display:grid;
+      grid-template-columns:minmax(0,2fr) minmax(0,1.4fr);
+      gap:18px;
+    }
+    .hero-main{
+      background:radial-gradient(circle at top left,#e0ecff 0,#ffffff 50%,#f5f7fb 100%);
+      border-radius:var(--radius-lg);
+      padding:16px 16px 14px;
+      box-shadow:var(--shadow-light);
+      position:relative;
+      overflow:hidden;
+    }
+    .hero-kicker{
+      font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--primary);font-weight:600;
+      margin-bottom:4px;
+    }
+    .hero-title{
+      font-size:22px;line-height:1.25;margin:0 0 6px;letter-spacing:.02em;
+    }
+    .hero-subtitle{
+      font-size:13px;color:var(--muted);margin:0 0 10px;
+    }
+    .hero-title[contenteditable],
+    .hero-subtitle[contenteditable],
+    .hero-highlight[contenteditable],
+    [contenteditable].small-text{
+      outline:none;
+    }
+    .hero-meta-row{
+      display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);align-items:center;
+    }
+    .hero-tag{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:4px 9px;border-radius:999px;
+      background:rgba(15,23,42,.04);font-size:11px;
+    }
+    .hero-tag span{
+      font-size:9px;text-transform:uppercase;letter-spacing:.18em;color:rgba(15,23,42,.7);
+    }
+    .hero-highlight{
+      margin-top:10px;font-size:12px;
+      padding:8px 10px;border-radius:10px;
+      background:rgba(11,94,215,.07);
+      border:1px dashed rgba(37,99,235,.22);
+    }
+    .hero-bar{
+      position:absolute;inset:auto 0 0 0;height:4px;
+      background:linear-gradient(90deg,#0b5ed7,#22c55e,#f97316);opacity:.85;
+    }
+
+    .hero-side{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px;}
+
+    .card{
+      background:var(--card);border-radius:var(--radius-md);
+      padding:11px 12px;border:1px solid rgba(148,163,184,.28);
+      box-shadow:0 6px 20px rgba(15,23,42,.04);
+    }
+    .card-header{
+      display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;
+    }
+    .card-title{
+      font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.16em;
+      color:rgba(15,23,42,.82);
+    }
+    .card-tag{font-size:11px;color:var(--muted);}
+    .card-body{font-size:12px;color:var(--muted);}
+    .card-body[contenteditable]{outline:none;}
+    .card-body ol{padding-left:18px;margin:0;}
+    .card-body li{margin-bottom:3px;}
+
+    .pill-row{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;}
+    .pill{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.5);background:rgba(248,250,252,.9);}
+    .pill[contenteditable]{outline:none;}
+
+    /* CONTENT GRID */
+    .content-grid{
+      display:grid;
+      grid-template-columns:minmax(0,2fr) minmax(0,1.35fr);
+      gap:18px;
+      margin-top:4px;
+    }
+    .section{
+      background:rgba(255,255,255,.9);
+      border-radius:var(--radius-md);
+      padding:12px 14px 10px;
+      border:1px solid rgba(148,163,184,.25);
+    }
+    .section-header{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;
+    }
+    .section-title{
+      font-size:12px;font-weight:600;text-transform:uppercase;
+      letter-spacing:.16em;color:rgba(15,23,42,.82);
+      display:inline-flex;align-items:center;gap:6px;
+    }
+    .section-title::before{
+      content:"";width:18px;height:2px;border-radius:999px;
+      background:linear-gradient(90deg,#0b5ed7,#22c55e);
+    }
+    .section-subtitle{font-size:11px;color:var(--muted);}
+    .section-subtitle[contenteditable]{outline:none;}
+    .section-body{font-size:12px;color:var(--ink);line-height:1.5;}
+    .section-body[contenteditable]{outline:none;}
+    .two-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;}
+    .bullet-list{padding-left:18px;margin:0;font-size:12px;}
+    .bullet-list li{margin-bottom:4px;}
+    .bullet-list[contenteditable]{outline:none;}
+
+    .highlight-box{
+      border-radius:12px;padding:9px 10px;
+      background:linear-gradient(135deg,#0b5ed7 0,#2563eb 45%,#22c55e 100%);
+      color:#fff;font-size:12px;
+      box-shadow:0 14px 30px rgba(37,99,235,.45);
+    }
+    .highlight-label{font-size:10px;text-transform:uppercase;letter-spacing:.18em;opacity:.95;margin-bottom:3px;}
+    .highlight-title{font-size:14px;font-weight:600;margin-bottom:2px;}
+    .highlight-meta{font-size:11px;opacity:.92;}
+    .highlight-box [contenteditable]{outline:none;}
+
+    .quote-box{
+      border-left:3px solid var(--primary);
+      padding-left:10px;font-size:12px;color:var(--muted);font-style:italic;margin-top:8px;
+    }
+    .quote-box[contenteditable]{outline:none;}
+
+    /* TABLE */
+    .simple-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px;}
+    .simple-table th,.simple-table td{
+      padding:4px 6px;border-bottom:1px solid rgba(148,163,184,.3);text-align:left;
+    }
+    .simple-table th{
+      font-size:11px;text-transform:uppercase;letter-spacing:.12em;
+      color:rgba(15,23,42,.7);background:rgba(248,250,252,.95);
+    }
+    .simple-table tr:last-child td{border-bottom:none;}
+    .simple-table [contenteditable]{outline:none;}
+
+    /* IMAGE SLOT */
+    .image-slot{
+      margin-top:10px;
+      border-radius:12px;
+      border:1px dashed rgba(148,163,184,.7);
+      background:rgba(249,250,251,.9);
+      padding:6px;
+      text-align:center;
+      font-size:11px;
+      color:var(--muted);
+      cursor:pointer;
+    }
+    .image-slot img{
+      max-width:100%;
+      border-radius:10px;
+      display:block;
+      margin:0 auto 4px;
+    }
+    .image-slot span.helper{
+      display:block;
+      font-size:11px;
+    }
+
+    /* FOOTER */
+    .footer{
+      margin-top:16px;padding-top:10px;
+      border-top:1px dashed rgba(148,163,184,.65);
+      display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);align-items:center;
+    }
+    .footer-left strong{color:var(--ink);}
+    .footer-right{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+    .footer-pill{
+      border-radius:999px;border:1px solid rgba(148,163,184,.6);
+      padding:3px 8px;font-size:10px;text-transform:uppercase;letter-spacing:.14em;
+    }
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      body{padding:16px 8px 24px;}
+      .toolbar{border-radius:14px;}
+      .page{padding:18px 12px 22px;border-radius:18px;}
+      .header{flex-direction:column;align-items:flex-start;}
+      .header-meta{text-align:left;}
+      .hero{grid-template-columns:minmax(0,1fr);}
+      .content-grid{grid-template-columns:minmax(0,1fr);}
+      .two-columns{grid-template-columns:minmax(0,1fr);}
+    }
+
+    /* PRINT */
+    @media print{
+      body{background:#fff;padding:0;}
+      .toolbar{display:none;}
+      .page{box-shadow:none;border-radius:0;margin:0;max-width:none;}
+    }
+    @page{size:A4;margin:12mm;}
+  </style>
+</head>
+<body>
+
+<!-- BAR EDITOR -->
+<div class="toolbar">
+  <span class="toolbar-label">MOD EDIT BULETIN</span>
+  <span>✏️ Klik mana-mana teks untuk edit · 🖼 Klik kotak gambar untuk tukar foto</span>
+  <button type="button" class="primary" onclick="window.print()">
+    <span class="icon">🖨</span><span>Cetak Buletin</span>
+  </button>
+  <button type="button" class="danger" onclick="resetBulletin()">
+    <span class="icon">♻️</span><span>Reset Buletin</span>
+  </button>
+</div>
+
+<div class="page">
+  <div class="page-inner" id="bulletinRoot">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo">
+          <div class="brand-logo-inner" contenteditable="true">NM</div>
+        </div>
+        <div class="brand-text">
+          <h1 contenteditable="true">Buletin Rasmi</h1>
+          <p contenteditable="true">Nama Organisasi / Sekolah / Syarikat</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          <span contenteditable="true">Edisi Korporat</span>
+        </div>
+        <strong contenteditable="true">Edisi 01 / 2025</strong>
+        <span contenteditable="true">Tarikh: 03 Disember 2025</span><br>
+        <span contenteditable="true">Disediakan oleh: Unit Komunikasi & Media</span>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <article class="hero-main">
+        <div class="hero-kicker" contenteditable="true">Sorotan Utama</div>
+        <h2 class="hero-title" contenteditable="true">
+          Tema atau Tajuk Utama Buletin Bulan Ini
+        </h2>
+        <p class="hero-subtitle" contenteditable="true">
+          Ringkasan padat mengenai fokus utama edisi ini. Contohnya: pencapaian organisasi,
+          program besar yang telah dilaksanakan atau pengumuman penting kepada semua warga.
+        </p>
+
+        <div class="hero-meta-row">
+          <div class="hero-tag">
+            <span>Fokus</span>
+            <span class="small-text" contenteditable="true">Transformasi & Kecemerlangan</span>
+          </div>
+          <div class="small-text" contenteditable="true">
+            Editor: Nama Editor Buletin
+          </div>
+        </div>
+
+        <!-- SLOT GAMBAR UTAMA -->
+        <div class="image-slot" data-img-id="heroImage">
+          <img src="https://via.placeholder.com/800x250.png?text=GAMBAR+UTAMA+BULETIN" alt="Gambar Utama">
+          <span class="helper">Klik di sini untuk tukar gambar utama (upload foto)</span>
+        </div>
+
+        <div class="hero-highlight" contenteditable="true">
+          <strong>Nota Editor:</strong>
+          Buletin ini disusun bagi memudahkan semua warga mengikuti perkembangan semasa,
+          memahami agenda utama organisasi dan meraikan kejayaan bersama.
+        </div>
+
+        <div class="hero-bar"></div>
+      </article>
+
+      <aside class="hero-side">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" contenteditable="true">Isi Kandungan</div>
+            <div class="card-tag" contenteditable="true">Edisi Ringkas</div>
+          </div>
+          <div class="card-body" contenteditable="true">
+            <ol>
+              <li>Sorotan Program Utama</li>
+              <li>Statistik &amp; Pencapaian</li>
+              <li>Pengumuman &amp; Hebahan</li>
+              <li>Agenda &amp; Perancangan</li>
+              <li>Ucapan Penghargaan</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" contenteditable="true">Maklumat Ringkas</div>
+          </div>
+          <div class="card-body">
+            <div class="pill-row">
+              <span class="pill" contenteditable="true">Versi: 1.0</span>
+              <span class="pill" contenteditable="true">Medium: Digital & Cetak</span>
+              <span class="pill" contenteditable="true">Sasaran: Warga & Komuniti</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- CONTENT GRID -->
+    <main class="content-grid">
+      <!-- KIRI -->
+      <section>
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title" contenteditable="true">Sorotan Program Utama</div>
+            <div class="section-subtitle" contenteditable="true">
+              Laporan ringkas aktiviti terkini
+            </div>
+          </div>
+          <div class="section-body two-columns">
+            <div>
+              <p contenteditable="true">
+                <strong>Nama Program:</strong> Contoh Program Utama Organisasi 2025
+              </p>
+              <p contenteditable="true">
+                <strong>Tarikh &amp; Tempat:</strong> 01–03 Disember 2025, Dewan Utama
+              </p>
+              <p contenteditable="true">
+                Program ini bertujuan memantapkan budaya kerja berpasukan, meningkatkan
+                profesionalisme dan menyatukan seluruh warga melalui siri bengkel,
+                forum dan sesi libat urus yang tersusun.
+              </p>
+              <ul class="bullet-list" contenteditable="true">
+                <li>Peningkatan kefahaman visi dan misi organisasi</li>
+                <li>Perkongsian amalan terbaik daripada unit/cawangan</li>
+                <li>Sesi dialog dua hala bersama pihak pengurusan</li>
+              </ul>
+            </div>
+            <div>
+              <div class="highlight-box">
+                <div class="highlight-label" contenteditable="true">Pencapaian Utama</div>
+                <div class="highlight-title" contenteditable="true">
+                  100% Penyertaan Warga
+                </div>
+                <div class="highlight-meta" contenteditable="true">
+                  Semua bahagian telah terlibat dalam sekurang-kurangnya satu slot utama.
+                  Maklum balas peserta menunjukkan tahap kepuasan yang tinggi dan komitmen
+                  untuk menambah baik proses kerja sedia ada.
+                </div>
+              </div>
+              <div class="quote-box" contenteditable="true">
+                “Kejayaan program ini adalah hasil sokongan dan kerjasama semua pihak.
+                Kita teruskan momentum ini dalam tugasan harian kita.”
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section" style="margin-top:10px;">
+          <div class="section-header">
+            <div class="section-title" contenteditable="true">Pengumuman & Hebahan</div>
+            <div class="section-subtitle" contenteditable="true">
+              Maklumat penting untuk tindakan
+            </div>
+          </div>
+          <div class="section-body">
+            <ul class="bullet-list" contenteditable="true">
+              <li><strong>Tarikh Mesyuarat Induk:</strong> 10 Disember 2025 (Rabu),
+                jam 9.00 pagi di Bilik Mesyuarat Utama.</li>
+              <li><strong>Tarikh Akhir Serahan Laporan Unit:</strong> 08 Disember 2025
+                melalui sistem/Google Drive yang ditetapkan.</li>
+              <li><strong>Pengemaskinian Data:</strong> Semua ketua unit diminta
+                mengemaskini data terkini sebelum 15 Disember 2025.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- KANAN -->
+      <aside>
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title" contenteditable="true">Statistik Ringkas</div>
+            <div class="section-subtitle" contenteditable="true">Data bulan semasa</div>
+          </div>
+          <div class="section-body">
+            <table class="simple-table">
+              <thead>
+              <tr>
+                <th contenteditable="true">Indikator</th>
+                <th contenteditable="true">Nilai</th>
+                <th contenteditable="true">Status</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr>
+                <td contenteditable="true">Kehadiran Warga</td>
+                <td contenteditable="true">98%</td>
+                <td contenteditable="true">Stabil</td>
+              </tr>
+              <tr>
+                <td contenteditable="true">Penyertaan Program</td>
+                <td contenteditable="true">92%</td>
+                <td contenteditable="true">Baik</td>
+              </tr>
+              <tr>
+                <td contenteditable="true">Penyelesaian Tugasan</td>
+                <td contenteditable="true">87%</td>
+                <td contenteditable="true">Perlu Peningkatan</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section" style="margin-top:10px;">
+          <div class="section-header">
+            <div class="section-title" contenteditable="true">Agenda & Tarikh Penting</div>
+          </div>
+          <div class="section-body">
+            <ul class="bullet-list" contenteditable="true">
+              <li>08 Disember 2025 – Tarikh akhir serahan laporan unit</li>
+              <li>10 Disember 2025 – Mesyuarat Induk & Pembentangan</li>
+              <li>15 Disember 2025 – Penutupan data & ringkasan tahun</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="section" style="margin-top:10px;">
+          <div class="section-header">
+            <div class="section-title" contenteditable="true">Ucapan Penghargaan</div>
+          </div>
+          <div class="section-body">
+            <div class="quote-box" contenteditable="true">
+              “Terima kasih kepada semua yang telah memberikan komitmen terbaik dalam
+              menjayakan program, mengurus tugasan dan menjaga nama baik organisasi.
+              Mudah-mudahan segala usaha ini dinilai sebagai kebaikan dan rahmat untuk semua.”
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-left">
+        <strong contenteditable="true">Buletin Rasmi</strong>
+        <span contenteditable="true"> · Nama Organisasi</span><br>
+        <span contenteditable="true">Hak cipta © 2025 · Semua hak terpelihara.</span>
+      </div>
+      <div class="footer-right">
+        <div class="footer-pill" contenteditable="true">Edisi 01 / 2025</div>
+        <div class="footer-pill" contenteditable="true">Gaya Moden Korporat</div>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<!-- INPUT GAMBAR TERSEMBUNYI -->
+<input type="file" id="imageInput" accept="image/*" style="display:none">
+
+<script>
+  const STORAGE_KEY = "buletin_korporat_editable_v1";
+
+  function saveBulletin(){
+    const root = document.getElementById("bulletinRoot");
+    if(!root) return;
+    localStorage.setItem(STORAGE_KEY, root.innerHTML);
+  }
+
+  function loadBulletin(){
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const root = document.getElementById("bulletinRoot");
+    if(saved && root){
+      root.innerHTML = saved;
+    }
+  }
+
+  function resetBulletin(){
+    if(confirm("Padam semua edit dan kembali kepada template asal?")){
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  }
+
+  // Simpan bila teks diubah
+  document.addEventListener("input", function(e){
+    if(e.target.matches("[contenteditable]")){
+      saveBulletin();
+    }
+  });
+
+  // Fungsi tukar gambar
+  let currentImgId = null;
+  const fileInput = document.getElementById("imageInput");
+
+  document.addEventListener("click", function(e){
+    const slot = e.target.closest(".image-slot");
+    if(slot && slot.dataset.imgId){
+      currentImgId = slot.dataset.imgId;
+      if(fileInput) fileInput.click();
+    }
+  });
+
+  if(fileInput){
+    fileInput.addEventListener("change", function(){
+      const file = this.files && this.files[0];
+      if(!file || !currentImgId) return;
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        const root = document.getElementById("bulletinRoot");
+        if(!root) return;
+        const slot = root.querySelector('.image-slot[data-img-id="'+currentImgId+'"] img');
+        if(slot){
+          slot.src = ev.target.result;
+          saveBulletin();
+        }
+      };
+      reader.readAsDataURL(file);
+      this.value = "";
+    });
+  }
+
+  // Load bila buka
+  loadBulletin();
+</script>
+</body>
+</html>
